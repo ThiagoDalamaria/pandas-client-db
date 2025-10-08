@@ -1,0 +1,42 @@
+saldo = 0.0
+dados = []
+
+while True:
+    nome = input("Qual é seu nome completo? ").strip()
+    if all(parte.isalpha() for parte in nome.split()):
+
+        nome = nome.title()
+        break
+    else:
+        print("⚠️ Digite apenas letras, sem números ou simbolos! ")
+
+while True:
+    idade = int(input("Qual é sua idade? "))
+    if idade < 0:
+        print("⚠️ A idade não pode ser negativa. ")
+    elif idade > 110:
+        print("⚠️ A idade esta invalida! ")
+    else:
+        break
+
+sexo = " "
+while sexo not in "MF":
+    sexo = input("Digite seu sexo [M/F] ").strip().upper()[0]
+
+while True:
+    
+    valor = float(input("Digite o valor de compras. "))
+    saldo += valor
+    print(f"  O valor de R${valor:.2f} foi cadastrado. ")
+
+
+
+
+
+
+
+
+
+
+
+print(f"seu nome é {nome} ")
