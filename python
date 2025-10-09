@@ -1,11 +1,12 @@
 from datetime import datetime
-saldo = 0.0
+saldo = 0
 dados = []
 
 def mostrar_menu():
     print("1️⃣  Cadastrar Cliente ")
     print("2️⃣  Remover Cliente ")
     print("3️⃣  Consultar Cliente ")
+    print("4️⃣  Encerrar .... ")
 
 def cadastrar_cliente():
     while True:
@@ -16,59 +17,68 @@ def cadastrar_cliente():
             nome = nome.title()
         if all(parte.isalpha() for parte in nome.split()) and len(nome.split()) == 2:
             nome = nome.title()
+            break
 
         else:
-            print("⚠️  Digite seu Nome e Sobrenome sem símbolo ou números (ex: Vitor Antunes) ")
-            continue
+            print("⚠️  Digite seu Nome e Sobrenome sem símbolo ou números (Ex: Vitor Antunes) ")
+            print("-" * largura)
+                   
         # --- IDADE ---
-    
+    while True:
         idade_str = input("Qual é sua idade? ").strip()
 
-        if not idade_str.isdigit():
-            print("⚠️  Idade está Inválida. Digite apenas números.")
-            continue
-        # Convetendo para numero inteiro
-        idade = int(idade_str)
-
-        if idade < 15 or idade > 110:
-            print("⚠️  Idade fora do limite do permetido (15 a 110 anos).")
-            continue
+        if idade_str.isdigit():
+            idade = int(idade_str) # convertendo para numero int.
+            if  15 <=  idade <= 110:
+                break
+            else:
+                print("⚠️  Idade fora do limite do permetido (15 a 110 anos).")
+                print("-" * largura)
+        else:
+            print("⚠️   Digite apenas números! ")
+            print("-" * largura)
 
         # --- CPF ---
-
-        cpf = input("Digite número do 'CPF' 'Somente números': ")
-        if not cpf.isdigit() or len(cpf) != 11:
+    while True:
+        cpf = input("Digite número do CPF Somente números: ")
+        if cpf.isdigit() and len(cpf) == 11:
+            break
+        else:
             print("⚠️  CPF inválido. Digite apenas os 11 números. ")
-            continue
+            print("-" * largura)
 
         # -- Valor Gasto ---
-        valor_str = input("Digite o valor de compras. ").strip()
-        valor_str = valor.replace(",", ".")
+    while True:
+        valor_str = input("Digite o valor de compras: ").strip()
+        valor_str = valor_str.replace(",", ".")
         
         try:
             valor = float(valor_str)
-            if valor <= 0:
-                print("⚠️  O valor precisa ser maior que zero. ")
+            if valor > 0:
+                break
+            else:
+                print("⚠️  O valor precisa ser maior que zero. ")           
         except ValueError:
              print("⚠️  Valor inválido! Digite apenas números, ex: 49.50 ")
             
-        # Salvando lista
-        cliente = {"Nome": nome, "Idade": idade, "Documento": cpf, "Valor": valor}
-        dados.append(cliente)
+        # --- Salvando lista ---
+    cliente = {"Nome": nome, "Idade": idade, "CPF": cpf, "Valor": valor}
+    dados.append(cliente)
         
-        print(f"✅ Cliente {nome} foi cadastrado com sucesso! ")
-        break
+    print(f"✅ Cliente {nome} foi cadastrado com sucesso! ")
+    print("-" * largura)
 
+        # === Revomer Cadastro ===
 def remover_cadastro():
     if not dados:
         print("❌ Nenhum cadastro para remover. ")
         return
     
-    nome = input("Digite o nome que você gostaria de remover do cadastro. ").strip().capitalize()
+    nome = input("Digite o nome que você gostaria de remover do cadastro: ").strip()
     encontrado = False
 
     for cliente in dados:
-        if dados["Nome"] == nome:
+        if cliente ["Nome"].lower() == nome.lower():
             dados.remove(cliente)
             print(f"🚮 Cadastro {nome} foi removido com sucesso! ")
             encontrado = True
@@ -76,6 +86,18 @@ def remover_cadastro():
             break
     if not encontrado:
         print(f"⚠️ Cliente {nome} não foi encontrado. ")
+
+        # === Consulta Cadastro ===
+def consulta_cadastro():
+    if not dados:
+        print("❌ Não há nenhum cliente cadastrado. ")
+        print("-" * largura)
+
+    else:
+        print("\n Lista de Cliente: ")
+        for i, cliente in enumerate(dados,1):
+            print(f"{i}. Nome: {cliente ['Nome']} | Idade: {cliente ['Idade']} | CPF: {cliente ['CPF']} | Valor: {cliente ['Valor']} ")
+            print("-" * largura)
 
 # === Console do Cadastro === 
 
@@ -95,3 +117,11 @@ while True:
         cadastrar_cliente()
     elif escolha == "2":
         remover_cadastro()
+    elif escolha == "3":
+        consulta_cadastro()
+    elif escolha == "4":
+        print("Programa Encerrado .........")
+        break
+    else:
+        print("⚠️  Opção invalida, tente novamente! ")
+        print("-" * largura)
