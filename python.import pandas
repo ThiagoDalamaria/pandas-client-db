@@ -1,0 +1,136 @@
+from datetime import datetime
+import pandas as pd
+import os
+
+ARQUIVOS_DADOS = "cliente.csv" 
+
+def carregar_dados():
+    # Carregar os dados do CVS para DataFrame.
+    if os.path.exists(ARQUIVOS_DADOS):
+        df = pd.read_csv(ARQUIVOS_DADOS, dtype=str) # lê tudo como string 
+        #converte coluna de data, se exestir 
+        if 'criado_em' in df.columns:
+            df['criado_em'] = pd.to_datetime(df['criado_em'])
+        return df
+    else: # coluna esperada: id, nome, telefone, email
+        df = pd.DataFrame(columns=['id', 'nome', 'telefone', 'email', 'criado_em'])
+        return df
+    
+def salvar_dados(df:pd.DataFrame):
+    # Salvar o DataFrame em CSV
+    df_to_save = df.copy()
+    if 'criado_em' in df_to_save.columns:
+        df_to_save['criado_em'] = df_to_save['criado_em'].astype(str)
+    df_to_save.to_csv(ARQUIVOS_DADOS, index=False)
+
+def gerar_id(df: pd.DataFrame) -> str:
+    # Gera um id maior que exixtente + 1
+    if df.empty:
+        return '1'
+    try:
+        max_id = int(df['id'].astype(int).max())
+        return str(max_id + 1)
+    except Exception:
+        # Fallback caso ids não sejam numéricos
+        return str(len(df) + 1)
+    
+def mostrar_menu():
+    print("1️⃣  Cadastrar Cliente ")
+    print("2️⃣  Remover Cliente ")
+    print("3️⃣  Consultar Cliente ")
+    print("4️⃣  Encerrar .... ")
+
+def cadastrar_cliente(df: pd.DataFrame) -> pd.DataFrame:
+        # --- NOME ---
+        nome = input("Nome: ").strip()
+        telefone = input("Telefone: ").strip()
+        email = input("Email: ").strip()
+
+        novo_id = gerar_id(df)
+        criado_em = datetime.now()
+
+        novo_registro = {
+            'id': novo_id,
+            'nome': nome,
+            'telefone': telefone,
+            'email': email,
+            'criado_em': criado_em
+        }
+        # cria um Data Frame de 1 linha 
+        df_novo = pd.DataFrame([novo_registro])
+        df_result = pd.concat([df, df_novo], ignore_index=True)
+
+        # garante tipos: criando_em como datetime
+        df_result['criado_em'] = pd.to_datetime(df_result['criado_em'])
+
+        print(f"Cliente cadastrado com id={novo_id}")
+        return df_result
+
+
+        # === Revomer Cadastro ===
+def remover_cadastro(df: pd.DataFrame) -> pd.DataFrame:
+    id_procurando = input("ID do cliente para remover").strip()
+    if id_procurando not in df['id'].values:
+        print("ID não encotrado.")
+        return df
+    # remove linhas cujo id == id_procurando
+    df_result = df[df['id'] != id_procurando].reset_index(drop=True)
+    print(f"Cliente com id={id_procurando} removido.")
+    return df_result
+
+        # === Consulta Cadastro ===
+
+def consultar_cliente(df: pd.DataFrame):
+    id_procurado = input("ID do cliente para consultar: ").strip()
+    resultado = df[df['id'] == id_procurado]
+    if resultado.empty:
+        print("Cliente não encontrado.")
+    else: #mostrar as colunas 
+
+        row = resultado.iloc[0]
+        print("== Cliente Encontrado == ")
+        print(f"ID: {row['id']}")
+        print(f"Nome: {row['nome']}")
+        print(f"Telefone: {row['telefone']}")
+        print(f"Email: {row['email']}")
+        print(f"Criando em: {row['criado_em']}")
+
+def lista_clientes(df: pd.DataFrame):
+    if df.empty:
+        print("Nenhum cliente cadastrado.")
+        return
+    # Ordena por criado_em, do mais recente para o mais antigo
+    if 'criado_em' in df.columns:
+        df_sorted = df.sort_values(by='criado_em', ascending=False)
+    else:
+        df_sorted = df
+        # imprime uma tabela simples
+    print(df_sorted[['id','nome','telefone','email','criado_em']].to_string(index=False))
+
+
+# === Console do Cadastro === 
+
+def main():
+    df = carregar_dados()
+    while True:
+        mostrar_menu()
+        opcao = input("Digite sua opção: ").strip()
+        if opcao == '1':
+            df = cadastrar_cliente(df)
+            salvar_dados(df)
+        elif opcao == '2':
+            df = remover_cadastro(df)
+            salvar_dados(df)
+        elif opcao == '3':
+            consultar_cliente(df)
+        elif opcao == '4':
+            lista_clientes(df)
+        elif opcao == '5':
+            print("Encerrando...")
+            break
+        else:
+            print("Opção inválida. Tente novamente.")
+
+if __name__ == "__main__":
+    main()
+    
