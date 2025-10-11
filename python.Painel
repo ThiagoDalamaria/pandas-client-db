@@ -1,0 +1,28 @@
+
+# Painel Simples e Simpatico para quem vai usar. 
+
+
+def mostrar_menu():
+    print("1️⃣  Cadastrar Cliente ")
+    print("2️⃣  Remover Cliente ")
+    print("3️⃣  Consultar Cliente ")
+    print("4️⃣  Encerrar .... ")
+
+while True:
+        mostrar_menu()
+        opcao = input("Digite sua opção: ").strip()
+        if opcao == '1':
+            df = cadastrar_cliente(df)
+            salvar_dados(df)
+        elif opcao == '2':
+            df = remover_cadastro(df)
+            salvar_dados(df)
+        elif opcao == '3':
+            consultar_cliente(df)
+        elif opcao == '4':
+            lista_clientes(df)
+        elif opcao == '5':
+            print("Encerrando...")
+            break
+        else:
+            print("Opção inválida. Tente novamente.")
